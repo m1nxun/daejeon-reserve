@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가게 비상자금 계획</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: 사장님이 보는 돈 계획표, 숫자가 먼저
+   IDEA 가게 금전출납부의 12칸 달력: 매달 나가는 돈과 통장 잔액
+   PICTURE 12개월 지출 막대(전기·세금·인건비)와 그 아래 잔액 막대, 0선 아래는 장미색
+   COLOUR 자두빛 검정 바탕, 흰 글씨, 장미색(부족·전기), 황혼 보라(세금)
+   TYPE Inter Tight 큰 숫자 + Noto Sans KR 본문
+   LAYOUT 노트북: 입력 왼쪽 열, 결과 그림 오른쪽 넓게 / 휴대폰: 제목, 핵심 숫자, 그림, 입력 순 */
+:root{color-scheme:dark;--bg:#1a0f1f;--panel:#24162a;--line:#3d2c44;--ink:#ffffff;--mute:#c9bccf;--rose:#ff8fa3;--dusk:#8f7aa8;--wage:#5e4c66;--ok:#b9a6cc}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.num,.big{font-family:"Inter Tight","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,4.4vw,48px)/1.08 "Noto Sans KR",sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:62ch}
+nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px}
+nav a{color:var(--mute);text-decoration:none;border-bottom:1px solid var(--line);padding:6px 0}
+nav a:hover,nav a:focus-visible{color:var(--ink);border-color:var(--rose);outline:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-top:22px}
+.kpi{border-top:2px solid var(--line);padding-top:8px}
+.kpi.hot{border-color:var(--rose)}
+.kpi b{display:block;font:500 clamp(26px,3.4vw,40px)/1.1 "Inter Tight",sans-serif;white-space:nowrap}
+.kpi span{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:28px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+form{display:grid;gap:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input,select{font:16px "Inter Tight","Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--rose);outline-offset:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:13px;color:var(--mute)}
+button{font:500 15px "Noto Sans KR",sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mute)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.short{min-height:260px}
+svg text{font:13px "Noto Sans KR",sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg text.v{fill:var(--ink);font-family:"Inter Tight",sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:8px 0 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--mute);font-weight:500}
+th:first-child,td:first-child{text-align:left}
+td.neg{color:var(--rose)}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+input[type=range]{padding:0;min-height:44px;background:transparent;border:0;accent-color:var(--rose)}
+.delta{font:500 28px/1.1 "Inter Tight",sans-serif}
+.note{font-size:13px;color:var(--mute)}
+.eq{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:10px 24px;font-size:14px}
+.eq div{border-top:1px solid var(--line);padding-top:8px}
+code{font-family:"Inter Tight",monospace;color:var(--ok);overflow-wrap:anywhere}
+footer{color:var(--mute);font-size:14px}
+footer a{color:var(--ink)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.grid>.panel{order:2}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.sliders{grid-template-columns:1fr}.row2{grid-template-columns:1fr 1fr}th,td{padding:6px 4px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band" id="top">
+ <div class="wrap">
+  <h1 id="headline">이 가게는 매달 48만 원을 모아야 1년 내내 현금이 마르지 않는다</h1>
+  <p class="lead">대전 일반용 전력판매량 11년치와 기온으로 학습한 모델이 지출이 몰리는 달을 찾고, 매달 모을 금액을 경사하강법으로 계산합니다. 처음 값은 대전 소형 음식점을 가정한 예시입니다.</p>
+  <nav><a href="#input">가게 정보</a><a href="#months">월별 지출</a><a href="#plan">적립 계획</a><a href="#scenario">기온 시나리오</a><a href="#model">모델 설명</a></nav>
+  <div class="kpis">
+   <div class="kpi"><b class="num" id="k-opt">-</b><span>최적 월 적립액 (손실 최소)</span></div>
+   <div class="kpi hot"><b class="num" id="k-safe">-</b><span>안전 월 적립액 (95% 부족 없음)</span></div>
+   <div class="kpi"><b class="num" id="k-short">-</b><span>부족 월 수 (적립 전 → 최적 a)</span></div>
+   <div class="kpi"><b class="num" id="k-peak">-</b><span>가장 많이 나가는 달 (평소 대비)</span></div>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="months" style="padding-top:0">
+ <div class="wrap grid">
+  <div class="panel" id="input">
+   <h2>가게 정보</h2>
+   <p class="hint">고지서와 세금 납부 내역을 보고 입력하세요.</p>
+   <form id="f">
+    <label>계획 시작 달<select id="start"></select></label>
+    <div class="row2">
+     <label>계약전력 (kW)<input id="kw" type="number" min="1" step="1" inputmode="numeric"></label>
+     <label>직원 수 (명)<input id="staff" type="number" min="0" step="1" inputmode="numeric"></label>
+    </div>
+    <label>봄·가을 평소 달 전기요금 (원)<input id="bill" type="number" min="0" step="1000" inputmode="numeric"></label>
+    <p class="hint" id="kwh-hint"></p>
+    <label>부가가치세 1회 납부액 (원, 1·4·7·10월)<input id="vat" type="number" min="0" step="10000" inputmode="numeric"></label>
+    <label>종합소득세 연간 (원, 5·11월 반씩)<input id="itax" type="number" min="0" step="10000" inputmode="numeric"></label>
+    <div class="row2">
+     <label>명절 상여 1인 (원)<input id="bonus" type="number" min="0" step="10000" inputmode="numeric"></label>
+     <label>현재 적립금 (원)<input id="b0" type="number" min="0" step="10000" inputmode="numeric"></label>
+    </div>
+    <button type="button" id="reset">예시 값으로 되돌리기</button>
+   </form>
+  </div>
+  <div>
+   <h2 id="months-title">월별 예상 지출</h2>
+   <p class="hint" id="months-sub"></p>
+   <div class="fig" id="fig-months"><svg aria-label="월별 예상 지출 막대그래프" role="img"></svg></div>
+   <div class="legend"><span><i style="background:var(--rose)"></i>전기요금</span><span><i style="background:var(--dusk)"></i>세금</span><span><i style="background:var(--wage)"></i>인건비·상여</span><span><i style="border:1px dashed var(--ink)"></i>평소 달 지출</span><span>위 숫자: 전기요금 급증 확률 (로지스틱 회귀)</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="plan" style="background:var(--panel)">
+ <div class="wrap">
+  <h2 id="plan-title">적립 계획</h2>
+  <p class="lead" id="plan-sub"></p>
+  <div class="seg" role="group" aria-label="적립액 선택">
+   <button type="button" id="use-opt" aria-pressed="false">최적 a</button>
+   <button type="button" id="use-safe" aria-pressed="true">안전 a</button>
+  </div>
+  <div class="cols" style="margin-top:14px">
+   <div><h3 style="margin:0">달마다 통장 잔액 B<sub>t</sub></h3><div class="fig short" id="fig-bal"><svg role="img" aria-label="월말 잔액"></svg></div></div>
+   <div><h3 style="margin:0">적립액에 따른 손실 L(a)와 경사하강법 경로</h3><div class="fig short" id="fig-loss"><svg role="img" aria-label="손실함수 곡선"></svg></div></div>
+  </div>
+  <div class="scroll" style="margin-top:18px"><table id="tbl"></table></div>
+ </div>
+</section>
+
+<section class="band" id="scenario">
+ <div class="wrap">
+  <h2 id="sc-title">기온 시나리오</h2>
+  <p class="lead">평년(2015~2025년 평균)보다 덥거나 추운 해를 가정하면 다중회귀가 사용량을 다시 계산하고, 위의 모든 그래프와 적립액이 함께 바뀝니다.</p>
+  <div class="sliders">
+   <label>여름(6~9월) 기온 차: <b class="num" id="ds-v">0.0℃</b><input id="ds" type="range" min="-3" max="3" step="0.5" value="0"></label>
+   <label>겨울(12~2월) 기온 차: <b class="num" id="dw-v">0.0℃</b><input id="dw" type="range" min="-3" max="3" step="0.5" value="0"></label>
+  </div>
+  <div class="seg" style="margin:6px 0 16px"><button type="button" data-p="0,0">평년</button><button type="button" data-p="2,0">더운 여름 +2℃</button><button type="button" data-p="0,-2">추운 겨울 −2℃</button><button type="button" data-p="2,-2">둘 다</button></div>
+  <div class="kpis" style="margin-top:0">
+   <div class="kpi"><b class="delta" id="sc-bill">-</b><span>1년 전기요금 변화</span></div>
+   <div class="kpi"><b class="delta" id="sc-opt">-</b><span>최적 적립액 변화</span></div>
+   <div class="kpi hot"><b class="delta" id="sc-safe">-</b><span>안전 적립액 변화</span></div>
+  </div>
+  <h3>달별 전기요금: 평년(점) → 시나리오(끝)</h3>
+  <div class="fig short" id="fig-sc"><svg role="img" aria-label="평년과 시나리오 전기요금 비교"></svg></div>
+ </div>
+</section>
+
+<section class="band" id="model" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>모델 설명</h2>
+  <p class="lead">계산 순서는 보고서 3장 순서도와 같습니다. 함수 이름 옆 번호는 보고서의 식 번호입니다.</p>
+  <div class="eq">
+   <div><code>predictU()</code> 식 (4): 냉방도일, 난방도일, 추세, 코로나 시기, 영업일수로 대전 일반용 판매량 예측 (정규방정식으로 구한 β)</div>
+   <div><code>storeKwh()</code> 식 (1): 대전 전체의 계절 모양을 봄·가을 평소 사용량에 곱해 가게 사용량으로 환산</div>
+   <div><code>billOf()</code> 식 (10): 일반용(갑)Ⅰ 저압 요금표로 전기요금 계산, 세금·인건비를 더해 월 지출</div>
+   <div><code>spikeProb()</code> 식 (12)~(13): 선형결합 z와 시그모이드로 전기요금 급증 확률, 임계값 τ = 0.3</div>
+   <div><code>lossOf(), gradOf()</code> 식 (24)~(27): 잔액, 부족액, 손실함수와 기울기</div>
+   <div><code>descend()</code> 식 (28): 경사하강법, 기울기 부호가 바뀌면 학습률 절반</div>
+   <div><code>monteCarlo()</code> 식 (29): 과거 기온 편차와 회귀 잔차를 뽑아 가상 1,000년, 95%에서 부족 없는 최소 a (난수 시드 2027 고정, 보고서의 Python 결과와는 난수 방식 차이로 수천 원 다를 수 있음)</div>
+  </div>
+  <p class="note" style="margin-top:16px">자료: 한국전력공사 시군구별 전력판매량(대전 5개 구 일반용, 2015.1~2026.9), Open-Meteo ERA5 일평균기온, 한전 전기요금표(2023.5.16 시행, 2026년 6월 시간대별 개편 미반영), 최저임금위원회, 국세청 납부 일정. 세금, 상여, 계약전력은 예시 가정값이며 대출 연 7%, 예금 연 2.5%로 손실 가중치를 정했습니다. 잔액이 −1,000원보다 작은 달을 부족 월로 셉니다.</p>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">대전대신고 2학년 권민준 · 인공지능 수학 탐구 · <a href="https://github.com/m1nxun">github.com/m1nxun</a></div></footer>
+
+<script>
+{
+const M = {"note":"대전 일반용 전력판매량(한전, 2015.1~2026.9)과 ERA5 일평균기온으로 학습","reg":{"cols":["cdd16_lag","hdd16_lag","trend","covid","workdays"],"beta":[201.4458,0.45,0.2215,7.6483,-9.2606,-0.63]},"logit":{"features":["cdd16_lag","hdd16_lag","workdays","holiday","covid","hi_season"],"w":[-12.52227,9.42636,3.54447,-2.58117,-2.55828,1.62061,3.30228],"mu":[87.44737,181.23263,25.04211,0.16842,0.27368,0.57895],"sd":[107.40636,189.71098,1.39107,0.37424,0.44585,0.49373],"tau":0.3},"resid":[5.535,-8.431,15.624,13.457,1.545,-12.334,5.886,-4.528,4.367,18.431,12.322,5.096,8.87,-0.039,14.626,12.64,1.846,-13.74,-3.79,-25.03,-6.062,9.013,6.101,1.938,3.549,-13.824,6.251,3.855,-5.265,-5.678,9.424,2.756,-4.152,-5.775,-1.406,1.93,7.627,-19.734,0.847,5.313,1.375,-19.335,8.067,-11.535,-10.745,-7.411,-12.094,4.935,-10.699,-24.472,1.265,1.134,3.422,-8.671,8.907,-6.741,-2.432,-5.722,-5.46,1.984,-4.988,-12.503,-10.03,-0.621,5.513,-4.644,-4.284,9.383,-7.665,1.278,-2.09,9.355,-3.083,-12.258,3.332,4.241,9.711,-6.698,6.401,-9.176,-4.061,0.426,4.988,15.684,0.847,-6.452,12.402,3.008,4.58,13.898,17.482,4.947,0.339,-1.712,-4.358,14.54,8.08,-15.107,1.283,3.286,-2.077,-1.033,14.526,8.599,-6.495,-1.825,-5.163,11.927,2.695,-13.97,0.191,6.067,-0.369,-4.557,11.367,0.088,-7.34,-2.957,-9.869],"clim":{"dT":[-3.0,-2.5,-2.0,-1.5,-1.0,-0.5,0.0,0.5,1.0,1.5,2.0,2.5,3.0],"cdd":[[0.0,0.0,0.0,0.32,20.43,111.89,202.59,226.1,77.97,5.78,0.0,0.0],[0.0,0.0,0.0,0.75,26.85,126.49,218.09,241.55,90.73,7.83,0.0,0.0],[0.0,0.0,0.0,1.48,34.27,141.3,233.59,257.01,103.98,10.17,0.02,0.0],[0.0,0.0,0.0,2.48,42.56,156.18,249.09,272.46,117.83,12.79,0.15,0.0],[0.0,0.0,0.0,3.74,51.91,171.11,264.59,287.92,132.21,15.95,0.36,0.0],[0.0,0.0,0.0,5.2,62.26,186.1,280.09,303.4,146.76,19.94,0.59,0.0],[0.0,0.0,0.0,7.25,73.26,201.1,295.59,318.9,161.53,24.85,0.86,0.0],[0.0,0.0,0.03,9.93,85.09,216.1,311.09,334.4,176.4,30.53,1.29,0.0],[0.0,0.0,0.12,13.29,97.87,231.1,326.59,349.9,191.35,36.96,1.79,0.0],[0.0,0.0,0.22,17.46,111.5,246.1,342.09,365.4,206.3,44.09,2.33,0.0],[0.0,0.0,0.44,22.33,125.46,261.1,357.59,380.9,221.3,52.15,2.96,0.0],[0.0,0.0,0.81,28.15,139.68,276.1,373.09,396.4,236.3,60.77,3.77,0.0],[0.0,0.0,1.52,34.9,154.25,291.1,388.59,411.9,251.3,70.24,4.82,0.0]],"hdd":[[625.81,518.58,382.63,189.32,53.82,0.79,0.0,0.2,6.67,147.05,343.69,576.66],[610.31,504.45,367.13,174.75,44.74,0.39,0.0,0.15,4.43,133.6,328.69,561.16],[594.81,490.31,351.63,160.48,36.66,0.2,0.0,0.11,2.68,120.45,313.71,545.66],[579.31,476.17,336.13,146.48,29.45,0.08,0.0,0.06,1.53,107.56,298.84,530.16],[563.81,462.04,320.63,132.74,23.3,0.01,0.0,0.02,0.91,95.22,284.05,514.66],[548.31,447.9,305.13,119.2,18.15,0.0,0.0,0.0,0.46,83.71,269.28,499.16],[532.81,433.76,289.63,106.25,13.65,0.0,0.0,0.0,0.23,73.12,254.55,483.66],[517.31,419.63,274.15,93.93,9.98,0.0,0.0,0.0,0.1,63.3,239.98,468.16],[501.81,405.49,258.75,82.29,7.26,0.0,0.0,0.0,0.05,54.24,225.48,452.66],[486.31,391.35,243.35,71.46,5.39,0.0,0.0,0.0,0.0,45.86,211.02,437.16],[470.81,377.22,228.06,61.33,3.85,0.0,0.0,0.0,0.0,38.42,196.65,421.66],[455.31,363.08,212.94,52.15,2.57,0.0,0.0,0.0,0.0,31.55,182.46,406.16],[439.81,348.95,198.15,43.9,1.65,0.0,0.0,0.0,0.0,25.51,168.51,390.66]]},"hist":{"years":[2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],"cdd":[[0.0,0.0,0.0,2.4,84.9,204.2,256.6,288.6,145.2,22.9,0.0,0.0],[0.0,0.0,0.0,3.0,88.3,216.0,299.6,375.3,188.8,30.7,0.0,0.0],[0.0,0.0,0.0,5.3,90.5,196.7,300.8,267.9,112.4,21.4,0.0,0.0],[0.0,0.0,0.0,2.2,60.8,201.2,325.7,372.4,110.5,3.3,0.0,0.0],[0.0,0.0,0.0,6.5,73.1,151.8,263.3,302.8,152.4,25.1,0.0,0.0],[0.0,0.0,0.0,0.5,66.5,212.9,204.5,316.4,114.4,9.8,0.4,0.0],[0.0,0.0,0.0,10.1,43.8,183.7,333.4,278.7,155.5,55.2,0.0,0.0],[0.0,0.0,0.0,19.5,88.1,206.4,313.5,277.1,143.0,21.5,0.0,0.0],[0.0,0.0,0.0,6.6,89.9,217.5,291.6,318.8,185.6,3.1,9.0,0.0],[0.0,0.0,0.0,8.5,58.6,214.8,306.4,372.1,273.5,13.8,0.1,0.0],[0.0,0.0,0.0,15.1,61.4,206.9,356.1,337.8,195.5,66.5,0.0,0.0]],"hdd":[[502.5,418.8,318.6,115.0,7.2,0.0,0.0,0.0,0.0,45.0,185.5,413.4],[538.2,436.1,291.8,63.4,5.3,0.0,0.0,0.0,0.0,45.6,276.9,428.6],[533.8,450.4,325.7,90.5,2.1,0.0,0.0,0.0,1.5,74.9,319.7,537.6],[599.1,492.9,285.5,130.5,16.2,0.0,0.0,0.0,1.0,126.9,279.8,520.2],[538.1,436.0,313.2,145.9,12.1,0.0,0.0,0.0,0.0,62.6,258.3,460.6],[459.5,404.1,292.7,173.9,8.5,0.0,0.0,0.0,0.0,99.9,251.0,513.1],[553.5,380.3,245.2,93.4,26.8,0.0,0.0,0.0,0.0,98.3,251.9,474.5],[556.8,478.6,282.1,92.5,14.7,0.0,0.0,0.0,0.0,100.5,217.8,583.5],[539.8,412.6,207.2,89.3,12.1,0.0,0.0,0.0,0.0,57.2,285.5,440.6],[514.9,371.8,320.6,51.7,15.6,0.0,0.0,0.0,0.0,35.0,222.2,483.7],[524.7,489.8,303.3,122.6,29.6,0.0,0.0,0.0,0.0,58.4,251.5,464.5]]},"cal":{"2026-01":[26,0,10320],"2026-02":[21,1,10320],"2026-03":[26,0,10320],"2026-04":[26,0,10320],"2026-05":[25,0,10320],"2026-06":[25,0,10320],"2026-07":[27,0,10320],"2026-08":[25,0,10320],"2026-09":[23,1,10320],"2026-10":[25,0,10320],"2026-11":[25,0,10320],"2026-12":[26,0,10320],"2027-01":[25,0,10700],"2027-02":[22,1,10700],"2027-03":[26,0,10700],"2027-04":[26,0,10700],"2027-05":[24,0,10700],"2027-06":[26,0,10700],"2027-07":[27,0,10700],"2027-08":[26,0,10700],"2027-09":[23,1,10700],"2027-10":[25,0,10700],"2027-11":[26,0,10700],"2027-12":[26,0,10700],"2028-01":[22,1,10700],"2028-02":[25,0,10700],"2028-03":[26,0,10700],"2028-04":[25,0,10700],"2028-05":[25,0,10700],"2028-06":[25,0,10700],"2028-07":[26,0,10700],"2028-08":[26,0,10700],"2028-09":[26,0,10700],"2028-10":[22,1,10700],"2028-11":[26,0,10700],"2028-12":[25,0,10700],"2029-01":[26,0,10700],"2029-02":[21,1,10700],"2029-03":[26,0,10700],"2029-04":[25,0,10700],"2029-05":[26,0,10700],"2029-06":[25,0,10700],"2029-07":[26,0,10700],"2029-08":[26,0,10700],"2029-09":[23,1,10700],"2029-10":[25,0,10700],"2029-11":[26,0,10700],"2029-12":[25,0,10700]},"tariff":{"basic":6160,"summer":132.4,"springfall":91.9,"winter":119.0,"extra":14,"tax":1.1297},"loss":{"r":0.0020833333333333333,"lam":2.9166666666666666e-05}};
+
+/*CALC-START*/
+const T = M.tariff, L = M.loss;
+const SUMMER = [6, 7, 8, 9], WINTER = [12, 1, 2];
+function climAt(kind, m, dT) {
+  const i = Math.round((dT + 3) / 0.5);
+  return M.clim[kind][Math.max(0, Math.min(M.clim.dT.length - 1, i))][m - 1];
+}
+function dTof(m, ds, dw) { return SUMMER.includes(m) ? ds : WINTER.includes(m) ? dw : 0; }
+function planMonths(y0, m0) {
+  const out = [];
+  for (let i = 0; i < 12; i++) { const k = m0 - 1 + i; out.push({ y: y0 + Math.floor(k / 12), m: (k % 12) + 1 }); }
+  return out;
+}
+function predictU(x) { const b = M.reg.beta; let u = b[0]; for (let j = 0; j < x.length; j++) u += b[j + 1] * x[j]; return u; }
+function season(m) { return SUMMER.slice(0, 3).includes(m) ? T.summer : [11, 12, 1, 2].includes(m) ? T.winter : T.springfall; }
+function billOf(kwh, m, kw) { return (T.basic * kw + kwh * (season(m) + T.extra)) * T.tax; }
+function kwhFromBill(bill, kw) { return Math.max(0, (bill / T.tax - T.basic * kw) / (T.springfall + T.extra)); }
+function spikeProb(f) {
+  const g = M.logit; let z = g.w[0];
+  for (let j = 0; j < f.length; j++) z += g.w[j + 1] * (f[j] - g.mu[j]) / g.sd[j];
+  return 1 / (1 + Math.exp(-z));
+}
+function monthRows(inp, cddOf, hddOf) {
+  const P = planMonths(inp.y0, inp.m0);
+  return P.map((p, i) => {
+    const pm = p.m === 1 ? 12 : p.m - 1;
+    const x1 = (cddOf(p.m, i) + cddOf(pm, i - 1)) / 2, x2 = (hddOf(p.m, i) + hddOf(pm, i - 1)) / 2;
+    const c = M.cal[`${p.y}-${String(p.m).padStart(2, '0')}`];
+    const trend = (p.y - 2015) + (p.m - 1) / 12;
+    const U = predictU([x1, x2, trend, 0, c[0]]);
+    const hi = [6, 7, 8, 11, 12, 1, 2].includes(p.m) ? 1 : 0;
+    return { ...p, x1, x2, work: c[0], hol: c[1], wageRate: c[2], U, prob: spikeProb([x1, x2, c[0], c[1], 0, hi]) };
+  });
+}
+function storeKwh(rows, q0) {
+  const ref = rows.filter(r => [4, 5, 10].includes(r.m)).reduce((s, r) => s + r.U, 0) / 3;
+  return { ref, kwh: rows.map(r => q0 * r.U / ref) };
+}
+function taxOf(m, inp) { return ([1, 4, 7, 10].includes(m) ? inp.vat : 0) + ([5, 11].includes(m) ? inp.itax / 2 : 0); }
+function expenses(inp, ds, dw) {
+  const cdd = (m, i) => climAt('cdd', m, dTof(m, ds, dw)), hdd = (m, i) => climAt('hdd', m, dTof(m, ds, dw));
+  const rows = monthRows(inp, cdd, hdd);
+  const q0 = kwhFromBill(inp.bill, inp.kw);
+  const { ref, kwh } = storeKwh(rows, q0);
+  rows.forEach((r, i) => {
+    r.kwh = kwh[i]; r.elec = billOf(r.kwh, r.m, inp.kw); r.tax = taxOf(r.m, inp);
+    r.wage = inp.staff * (r.wageRate * 209 + inp.bonus * r.hol);
+    r.E = r.elec + r.tax + r.wage;
+    r.spike = r.prob >= M.logit.tau || r.tax > 0 || r.hol === 1;
+  });
+  const norm = rows.filter(r => !r.spike);
+  const Enorm = (norm.length ? norm : rows).reduce((s, r) => s + r.E, 0) / (norm.length || rows.length);
+  rows.forEach(r => { r.x = Math.max(0, r.E - Enorm); });
+  return { rows, Enorm, q0, ref };
+}
+// 적립 최적화 (금액 단위: 만 원)
+function balances(a, x, B0) { let B = B0, out = []; for (let t = 0; t < x.length; t++) { B += a - x[t]; out.push(B); } return out; }
+function lossOf(a, x, B0) { const B = balances(a, x, B0); let s = 0; for (const b of B) s += b < 0 ? L.lam * b * b : L.r * b; return s; }
+function gradOf(a, x, B0) { const B = balances(a, x, B0); let g = 0; B.forEach((b, i) => { const t = i + 1; if (b < 0) g += -2 * L.lam * t * (-b); else if (b > 0) g += L.r * t; }); return g; }
+function descend(x, B0, eta = 50) {
+  let a = 0, gp = null; const path = [a];
+  for (let it = 0; it < 5000; it++) {
+    const g = gradOf(a, x, B0);
+    if (gp !== null && Math.sign(g) !== Math.sign(gp)) eta /= 2;
+    const an = a - eta * g; path.push(an);
+    if (Math.abs(an - a) < 1e-3) return { a: an, iters: it + 1, path };
+    a = an; gp = g;
+  }
+  return { a, iters: 5000, path };
+}
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function monteCarlo(inp, ds, dw, base, n = 1000) {
+  const R = rng(2027), H = M.hist, ny = H.years.length, need = [];
+  for (let k = 0; k < n; k++) {
+    const pick = {}, yr = m => (pick[m] ??= Math.floor(R() * ny));
+    const anom = (kind, m) => H[kind][yr(m)][m - 1] - climAt(kind, m, 0);
+    const cdd = m => Math.max(0, climAt('cdd', m, dTof(m, ds, dw)) + anom('cdd', m));
+    const hdd = m => Math.max(0, climAt('hdd', m, dTof(m, ds, dw)) + anom('hdd', m));
+    const rows = monthRows(inp, cdd, hdd);
+    let cum = 0, req = 0;
+    rows.forEach((r, i) => {
+      const U = r.U + M.resid[Math.floor(R() * M.resid.length)];
+      const kwh = base.q0 * U / base.ref;
+      const E = billOf(kwh, r.m, inp.kw) + base.rows[i].tax + base.rows[i].wage;
+      cum += Math.max(0, E - base.Enorm) / 1e4;
+      req = Math.max(req, (cum - inp.b0 / 1e4) / (i + 1));
+    });
+    need.push(req);
+  }
+  need.sort((p, q) => p - q);
+  return { safe: Math.ceil(need[Math.ceil(0.95 * n) - 1] * 10) / 10, need };
+}
+function solve(inp, ds = 0, dw = 0) {
+  const base = expenses(inp, ds, dw);
+  const x = base.rows.map(r => r.x / 1e4), B0 = inp.b0 / 1e4;
+  const gd = descend(x, B0);
+  let best = 0, bl = Infinity;
+  for (let a = 0; a <= 400; a += 0.1) { const l = lossOf(a, x, B0); if (l < bl) { bl = l; best = a; } }
+  const mc = monteCarlo(inp, ds, dw, base);
+  const short = a => balances(a, x, B0).filter(b => b < -0.1).length;
+  return { ...base, x, B0, gd, grid: best, mc, shortBefore: short(0), shortOpt: short(gd.a), shortSafe: short(mc.safe) };
+}
+/*CALC-END*/
+
+const won = v => Math.round(v).toLocaleString('ko-KR') + '원';
+const man = v => (Math.round(v * 10) / 10).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '만 원';
+const EX = { start: '2027-02', kw: 25, staff: 1, bill: 652500, vat: 1000000, itax: 1000000, bonus: 200000, b0: 0 };
+const ids = Object.keys(EX);
+const $ = id => document.getElementById(id);
+const sel = $('start');
+sel.innerHTML = Array.from({ length: 13 }, (_, i) => { const k = 11 + i, y = 2026 + Math.floor(k / 12), m = k % 12 + 1, v = `${y}-${String(m).padStart(2, '0')}`; return `<option value="${v}">${y}년 ${m}월</option>`; }).join('');
+let saved = {}; try { saved = JSON.parse(localStorage.getItem('store-plan') || '{}'); } catch (e) {}
+ids.forEach(k => { $(k).value = saved[k] ?? EX[k]; });
+let useSafe = true, state = null, base0 = null, anim = 0;
+
+function readInput() {
+  const v = k => Math.max(0, Number($(k).value) || 0);
+  const [y0, m0] = $('start').value.split('-').map(Number);
+  return { y0, m0, kw: Math.max(1, v('kw')), staff: v('staff'), bill: v('bill'), vat: v('vat'), itax: v('itax'), bonus: v('bonus'), b0: v('b0') };
+}
+function mkSvg(id) { const s = $(id).querySelector('svg'); return { s, W: s.clientWidth, H: s.clientHeight }; }
+const lbl = r => `${r.m}월`;
+
+function drawMonths() {
+  const { s, W, H } = mkSvg('fig-months'); if (!state || !W) return;
+  const R = state.rows, top = 30, bot = 26, left = 52, right = 8;
+  const max = Math.max(...R.map(r => r.E)) * 1.08, bw = (W - left - right) / 12, y = v => H - bot - (H - top - bot) * v / max;
+  let g = '';
+  for (let k = 0; k <= 4; k++) { const v = max * k / 4; g += `<line x1="${left}" x2="${W - right}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${left - 6}" y="${y(v) + 4}" text-anchor="end">${Math.round(v / 1e4)}</text>`; }
+  g += `<text x="4" y="14">만 원</text>`;
+  R.forEach((r, i) => {
+    const x = left + i * bw + bw * 0.16, w = bw * 0.68; let acc = 0;
+    [[r.wage, 'var(--wage)'], [r.tax, 'var(--dusk)'], [r.elec, 'var(--rose)']].forEach(([v, c]) => { if (v > 0) { g += `<rect x="${x}" y="${y(acc + v)}" width="${w}" height="${y(acc) - y(acc + v)}" fill="${c}"/>`; acc += v; } });
+    if (r.spike) g += `<rect x="${x - 2}" y="${y(r.E) - 2}" width="${w + 4}" height="${y(0) - y(r.E) + 2}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+    const p = Math.round(r.prob * 100);
+    if (p >= 5) g += `<text class="v" x="${x + w / 2}" y="${y(r.E) - 8}" text-anchor="middle"${p >= 30 ? ' style="fill:var(--rose)"' : ''}>${p}%</text>`;
+    g += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle">${W < 520 ? r.m : lbl(r)}</text>`;
+  });
+  g += `<line x1="${left}" x2="${W - right}" y1="${y(state.Enorm)}" y2="${y(state.Enorm)}" stroke="var(--ink)" stroke-dasharray="5 4"/>`;
+  s.innerHTML = g;
+}
+function drawBal() {
+  const { s, W, H } = mkSvg('fig-bal'); if (!state || !W) return;
+  const a = useSafe ? state.mc.safe : state.gd.a, B = balances(a, state.x, state.B0), R = state.rows;
+  const lo = Math.min(0, ...B), hi = Math.max(1, ...B), top = 16, bot = 26, left = 44, right = 8, span = (hi - lo) * 1.1;
+  const y = v => top + (H - top - bot) * (hi * 1.05 - v) / span, bw = (W - left - right) / 12;
+  let g = `<line x1="${left}" x2="${W - right}" y1="${y(0)}" y2="${y(0)}" stroke="var(--mute)"/><text x="${left - 6}" y="${y(0) + 4}" text-anchor="end">0</text><text x="4" y="12">만 원</text>`;
+  B.forEach((b, i) => {
+    const x = left + i * bw + bw * 0.18, w = bw * 0.64, y0 = y(Math.max(0, b)), h = Math.abs(y(b) - y(0));
+    g += `<rect x="${x}" y="${y0}" width="${w}" height="${Math.max(1, h)}" fill="${b < -0.1 ? "var(--rose)" : "var(--dusk)"}"/>`;
+    if (W > 520) g += `<text class="v" x="${x + w / 2}" y="${b < 0 ? y(b) + 14 : y(b) - 5}" text-anchor="middle">${Math.round(b)}</text>`;
+    g += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle">${R[i].m}</text>`;
+  });
+  s.innerHTML = g;
+}
+function drawLoss() {
+  const { s, W, H } = mkSvg('fig-loss'); if (!state || !W) return;
+  const amax = Math.max(state.mc.safe, state.gd.a) * 1.5 + 5, pts = [], n = 120;
+  for (let k = 0; k <= n; k++) { const a = amax * k / n; pts.push([a, lossOf(a, state.x, state.B0)]); }
+  const lmax = Math.max(...pts.map(p => p[1])), top = 14, bot = 30, left = 44, right = 12;
+  const X = a => left + (W - left - right) * a / amax, Y = l => top + (H - top - bot) * (1 - Math.min(l, lmax) / lmax);
+  let g = `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="var(--ok)" stroke-width="2"/>`;
+  for (let k = 0; k < 4; k++) { const a = Math.round(amax * k / 4); g += `<text x="${X(a)}" y="${H - 10}" text-anchor="middle">${a}</text>`; }
+  g += `<text x="${W - right}" y="${H - 10}" text-anchor="end">a (만 원)</text><text x="${left + 14}" y="${top + 4}">손실 L(a)</text>`;
+  g += `<line x1="${X(state.mc.safe)}" x2="${X(state.mc.safe)}" y1="${top}" y2="${H - bot}" stroke="var(--rose)" stroke-dasharray="4 4"/><text x="${X(state.mc.safe) + 6}" y="${top + 12}" style="fill:var(--rose)">안전 a</text>`;
+  const path = state.gd.path.filter((_, i) => i < 60);
+  s.innerHTML = g + `<g id="gd"></g>`;
+  const gEl = s.querySelector('#gd'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  cancelAnimationFrame(anim); let k = still ? path.length : 1, t0 = performance.now();
+  const step = now => {
+    if (!still) k = Math.min(path.length, 1 + Math.floor((now - t0) / 40));
+    gEl.innerHTML = path.slice(0, k).map((a, i) => `<circle cx="${X(a)}" cy="${Y(lossOf(a, state.x, state.B0))}" r="${i === k - 1 ? 6 : 3}" fill="var(--ink)"/>`).join('')
+      + (k === path.length ? `<text class="v" x="${X(state.gd.a)}" y="${Y(lossOf(state.gd.a, state.x, state.B0)) - 12}" text-anchor="middle">최적 a ${man(state.gd.a)}</text>` : '');
+    if (k < path.length) anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+}
+function drawSc() {
+  const { s, W, H } = mkSvg('fig-sc'); if (!state || !base0 || !W) return;
+  const A = base0.rows, B = state.rows, max = Math.max(...A.map(r => r.elec), ...B.map(r => r.elec)) * 1.1, min = Math.min(...A.map(r => r.elec), ...B.map(r => r.elec)) * 0.85;
+  const top = 14, bot = 26, left = 44, right = 8, bw = (W - left - right) / 12, y = v => top + (H - top - bot) * (max - v) / (max - min);
+  let g = '';
+  for (let k = 0; k <= 3; k++) { const v = min + (max - min) * k / 3; g += `<line x1="${left}" x2="${W - right}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${left - 6}" y="${y(v) + 4}" text-anchor="end">${Math.round(v / 1e4)}</text>`; }
+  A.forEach((r, i) => {
+    const cx = left + i * bw + bw / 2, d = B[i].elec - r.elec;
+    g += `<line x1="${cx}" x2="${cx}" y1="${y(r.elec)}" y2="${y(B[i].elec)}" stroke="${d >= 0 ? 'var(--rose)' : 'var(--ok)'}" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${y(r.elec)}" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`;
+    g += `<text x="${cx}" y="${H - 8}" text-anchor="middle">${r.m}</text>`;
+  });
+  s.innerHTML = g;
+}
+function sign(v, f) { return (v > 0 ? '+' : v < 0 ? '−' : '') + f(Math.abs(v)); }
+function render() {
+  const S = state, R = S.rows, peak = R.reduce((p, r) => r.E > p.E ? r : p, R[0]);
+  $('k-opt').textContent = won(Math.round(S.gd.a * 10) * 1000);
+  $('k-safe').textContent = won(S.mc.safe * 1e4);
+  $('k-short').textContent = `${S.shortBefore} → ${S.shortOpt}개월`;
+  $('k-peak').textContent = `${peak.m}월 ${(peak.E / S.Enorm).toFixed(2)}배`;
+  $('headline').textContent = `이 가게는 매달 ${Math.round(S.mc.safe)}만 원을 모아야 1년 내내 현금이 마르지 않는다`;
+  const by = f => R.filter(f).map(r => r.m).join('·');
+  const parts = [['세금', by(r => r.tax > 0)], ['명절 상여', by(r => r.hol === 1)], ['전기요금', by(r => r.prob >= M.logit.tau)]].filter(p => p[1]).map(p => `${p[0]} ${p[1]}월`);
+  $('months-title').textContent = `12달 중 ${R.filter(r => r.spike).length}달에 지출이 몰린다: ${parts.join(', ')}`;
+  $('months-sub').textContent = `평소 달 지출 ${won(S.Enorm)}. 테두리 막대가 급증 월이고, 전기요금은 로지스틱 회귀의 급증 확률이 30% 이상인 달입니다. 봄·가을 평소 사용량은 약 ${Math.round(S.q0).toLocaleString('ko-KR')}kWh로 환산했습니다.`;
+  $('kwh-hint').textContent = `요금표로 거꾸로 계산하면 약 ${Math.round(S.q0).toLocaleString('ko-KR')}kWh입니다.`;
+  $('plan-title').textContent = `1년 초과 지출 ${man(S.x.reduce((s, v) => s + v, 0))}을 12달에 나눠 모으기`;
+  $('plan-sub').textContent = `경사하강법 ${S.gd.iters}회 반복으로 찾은 최적 a는 ${man(S.gd.a)} (0.1만 원 간격 전수 계산 최솟값 ${man(S.grid)}), 이때 부족 월 ${S.shortOpt}개. 과거 기온으로 만든 가상 1,000년에서 95%가 부족 없이 지나가는 안전 a는 ${man(S.mc.safe)}입니다.`;
+  $('use-opt').setAttribute('aria-pressed', String(!useSafe)); $('use-safe').setAttribute('aria-pressed', String(useSafe));
+  const a = useSafe ? S.mc.safe : S.gd.a, B = balances(a, S.x, S.B0);
+  $('tbl').innerHTML = `<thead><tr><th>달</th><th>사용량 kWh</th><th>전기요금</th><th>세금</th><th>인건비</th><th>총지출</th><th>급증 확률</th><th>초과 지출</th><th>월말 잔액</th></tr></thead><tbody>` +
+    R.map((r, i) => `<tr><td>${r.y}.${r.m}${r.spike ? ' ●' : ''}</td><td>${Math.round(r.kwh).toLocaleString('ko-KR')}</td><td>${Math.round(r.elec).toLocaleString('ko-KR')}</td><td>${r.tax.toLocaleString('ko-KR')}</td><td>${Math.round(r.wage).toLocaleString('ko-KR')}</td><td>${Math.round(r.E).toLocaleString('ko-KR')}</td><td>${Math.round(r.prob * 100)}%</td><td>${Math.round(r.x).toLocaleString('ko-KR')}</td><td class="${B[i] < -0.1 ? "neg" : ""}">${Math.round(B[i] * 1e4).toLocaleString('ko-KR')}</td></tr>`).join('') + '</tbody>';
+  const eb = s => s.rows.reduce((t, r) => t + r.elec, 0);
+  $('sc-bill').textContent = sign(eb(S) - eb(base0), v => won(v));
+  $('sc-opt').textContent = sign(S.gd.a - base0.gd.a, v => man(v));
+  $('sc-safe').textContent = sign(S.mc.safe - base0.mc.safe, v => man(v));
+  const ds = +$('ds').value, dw = +$('dw').value;
+  $('ds-v').textContent = `${ds > 0 ? '+' : ''}${ds.toFixed(1)}℃`; $('dw-v').textContent = `${dw > 0 ? '+' : ''}${dw.toFixed(1)}℃`;
+  $('sc-title').textContent = ds || dw ? `기온 시나리오: 안전 적립액 ${sign(S.mc.safe - base0.mc.safe, v => man(v))}` : '기온 시나리오';
+  drawMonths(); drawBal(); drawLoss(); drawSc();
+}
+function update(keepBase) {
+  const inp = readInput();
+  try { localStorage.setItem('store-plan', JSON.stringify(Object.fromEntries(ids.map(k => [k, $(k).value])))); } catch (e) {}
+  if (!keepBase) base0 = solve(inp);
+  const ds = +$('ds').value, dw = +$('dw').value;
+  state = ds || dw ? solve(inp, ds, dw) : base0;
+  render();
+}
+let tm;
+ids.forEach(k => $(k).addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => update(false), 250); }));
+['ds', 'dw'].forEach(k => $(k).addEventListener('input', () => update(true)));
+document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => { const [s, w] = b.dataset.p.split(','); $('ds').value = s; $('dw').value = w; update(true); }));
+$('reset').addEventListener('click', () => { ids.forEach(k => { $(k).value = EX[k]; }); update(false); });
+$('use-opt').addEventListener('click', () => { useSafe = false; render(); });
+$('use-safe').addEventListener('click', () => { useSafe = true; render(); });
+const ro = new ResizeObserver(() => { if (state) { drawMonths(); drawBal(); drawLoss(); drawSc(); } });
+['fig-months', 'fig-bal', 'fig-loss', 'fig-sc'].forEach(id => ro.observe($(id)));
+update(false);
+}
+</script>
+</body>
+</html>

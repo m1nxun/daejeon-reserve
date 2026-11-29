@@ -15,13 +15,13 @@
 | template.html | 웹 원본. `__MODEL__` 자리에 model.json이 들어감 |
 | build.py | template.html + model.json → index.html |
 | python/kepco_daejeon_ilban_raw.csv | 한전 시군구별 전력판매량(계약종별) 대전 5개 구 일반용, 2015.1~2026.9, kWh |
-| python/daily.json | Open-Meteo ERA5 대전 일평균기온, 2015.1~2026.10 |
+| python/daily_temp.json | Open-Meteo ERA5 대전 일평균기온, 2015.1.1부터 하루 간격 (2026.10.31까지) |
 | python/daejeon_degree_days.csv | 월별 냉방도일·난방도일 (기준 16·18·20℃) |
 | python/calendar_data.py | 공휴일, 설·추석, 부처님 오신 날, 최저임금 직접 입력값 |
 | python/step1_regression.py | 다중회귀: 기준온도·검침 시차 비교, 전진 선택, 정규방정식과 경사하강법 비교, 평가 |
 | python/step2_classify_save.py | 로지스틱 회귀, 혼동행렬, 적립 경사하강법, 몬테카를로 |
 | python/export_model.py | model.json 만들기 |
-| python/step1.json, step2.json, dataset_full.csv, step2_plan.csv | 위 코드의 실행 결과 |
+| python/step1.json, step2.json, step2_plan.csv | 위 코드의 실행 결과 (dataset.csv, dataset_full.csv는 실행하면 생성) |
 
 ## 다시 실행하기
 
